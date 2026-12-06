@@ -2,6 +2,9 @@
   "format": "agent-skill-collection-v1",
   "status": "source-index",
   "skills": {
+    "voice-turns": {
+      "manifest": "skills/voice-turns/dependencies.json"
+    },
     "google-drive-confidential-sharing": {
       "manifest": "skills/google-drive-confidential-sharing/dependencies.json"
     },
