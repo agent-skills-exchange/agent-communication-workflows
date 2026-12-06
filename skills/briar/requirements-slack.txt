@@ -1,0 +1,7 @@
+# Legacy direct runtime pins; installed runtime/transitive closure is host-qualified.
+# Pin direct packages so a restored Briar runtime is reproducible.
+slack-bolt==1.30.0
+slack-sdk==3.44.1
+cryptography==50.0.1
+qrcode==8.2
+

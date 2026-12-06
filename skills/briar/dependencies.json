@@ -1,35 +1,330 @@
 {
   "schema_version": 1,
-  "features": ["guidance", "local-bridge-helper", "home-event-contract"],
-  "platforms": [
-    {"id": "instruction-only", "os": "any", "distribution": "any",
-     "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
-     "applies_to": ["guidance"], "support": {"status": "declared", "evidence": []}},
-    {"id": "linux-python", "os": "linux", "distribution": "any",
-     "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
-     "applies_to": ["local-bridge-helper", "home-event-contract"],
-     "support": {"status": "declared", "evidence": []}}
+  "features": [
+    "guidance",
+    "local-bridge-helper",
+    "home-event-contract",
+    "slack-source"
   ],
-  "hosts": [],
+  "platforms": [
+    {
+      "id": "instruction-only",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "linux-python",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "local-bridge-helper",
+        "home-event-contract",
+        "slack-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "approved-private-slack-source-profile",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "qualified-linux-slack-native-runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
   "software": [
-    {"id": "python", "kind": "runtime",
-     "version": {"scheme": "pep440", "constraint": ">=3.11"},
-     "required": true, "applies_to": ["local-bridge-helper", "home-event-contract"],
-     "platforms": ["linux-python"],
-     "installation": {"method": "preinstalled", "package": "python3",
-       "source": "https://www.python.org/", "instructions": "reference.md"}}
+    {
+      "id": "python",
+      "kind": "runtime",
+      "version": {
+        "scheme": "pep440",
+        "constraint": ">=3.11"
+      },
+      "required": true,
+      "applies_to": [
+        "local-bridge-helper",
+        "home-event-contract",
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3",
+        "source": "https://www.python.org/",
+        "instructions": "reference.md"
+      }
+    },
+    {
+      "id": "slack-bolt",
+      "kind": "library",
+      "version": {
+        "scheme": "pep440",
+        "constraint": "==1.30.0"
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "slack-bolt",
+        "source": "https://pypi.org/project/slack-bolt/",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "slack-sdk",
+      "kind": "library",
+      "version": {
+        "scheme": "pep440",
+        "constraint": "==3.44.1"
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "slack-sdk",
+        "source": "https://pypi.org/project/slack-sdk/",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "cryptography",
+      "kind": "library",
+      "version": {
+        "scheme": "pep440",
+        "constraint": "==50.0.1"
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "cryptography",
+        "source": "https://pypi.org/project/cryptography/",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "qrcode",
+      "kind": "library",
+      "version": {
+        "scheme": "pep440",
+        "constraint": "==8.2"
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "qrcode",
+        "source": "https://pypi.org/project/qrcode/",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "codex",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "codex",
+        "source": "https://github.com/openai/codex",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "bubblewrap",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "bubblewrap",
+        "source": "https://github.com/containers/bubblewrap",
+        "instructions": "SLACK.md"
+      }
+    },
+    {
+      "id": "ssh-keygen",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "ssh-keygen",
+        "source": "https://www.openssh.com/",
+        "instructions": "SLACK.md"
+      }
+    }
   ],
   "skills": [],
   "network": [
-    {"id": "local-bridge", "destination": "http://127.0.0.1:18080/api/",
-     "purpose": "Existing qualified local bridge only; approved localhost and IPv6 loopback equivalents retain the same fixed port/API boundary. No service is bundled or activated.",
-     "required": true, "applies_to": ["local-bridge-helper"]}
+    {
+      "id": "local-bridge",
+      "destination": "http://127.0.0.1:18080/api/",
+      "purpose": "Existing qualified local bridge only; approved localhost and IPv6 loopback equivalents retain the same fixed port/API boundary. No service is bundled or activated.",
+      "required": true,
+      "applies_to": [
+        "local-bridge-helper"
+      ]
+    },
+    {
+      "id": "slack-api",
+      "destination": "https://slack.com/api/",
+      "purpose": "Separately approved enrolled Slack API; authenticated Socket Mode URL is project-qualified, not a public default.",
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ]
+    },
+    {
+      "id": "provider-api",
+      "destination": "https://api.openai.com/v1/",
+      "purpose": "Existing conversation-only credential-holding proxy; no model calls in source tests.",
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ]
+    },
+    {
+      "id": "passkey-verifier",
+      "destination": "https://project-qualified-verifier.invalid",
+      "purpose": "Nonoperational .invalid marker, not a runtime default. Exact private HTTPS origin and pinned receipt key must be independently approved; no activation.",
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ]
+    }
   ],
   "credentials": [
-    {"id": "local-bridge-token", "purpose": "Existing bridge's caller-selected private token; does not grant send or policy authority.",
-     "permissions": ["Only the exact separately authorised local bridge operation"],
-     "provisioning": "reference.md", "required": true,
-     "applies_to": ["local-bridge-helper"]}
+    {
+      "id": "local-bridge-token",
+      "purpose": "Existing bridge's caller-selected private token; does not grant send or policy authority.",
+      "permissions": [
+        "Only the exact separately authorised local bridge operation"
+      ],
+      "provisioning": "reference.md",
+      "required": true,
+      "applies_to": [
+        "local-bridge-helper"
+      ]
+    },
+    {
+      "id": "slack-runtime-credentials",
+      "purpose": "Separately provisioned bot/app/model credentials and pinned private profile; never included or activated by source.",
+      "permissions": [
+        "Exact enrolled workspace/app/bot and separately authorised model operation only"
+      ],
+      "provisioning": "SLACK.md",
+      "required": true,
+      "applies_to": [
+        "slack-source"
+      ]
+    }
   ],
-  "lockfiles": []
+  "lockfiles": [
+    {
+      "path": "requirements-slack.txt",
+      "sha256": "c38d409ada70ab8de509d826dd23a8a716e00ddaca432f0766a5cbd59d62c280",
+      "format": "pip-direct-requirements-not-transitive-lock",
+      "applies_to": [
+        "slack-source"
+      ]
+    }
+  ]
 }

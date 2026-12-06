@@ -46,12 +46,29 @@ class PackageTests(unittest.TestCase):
         for path in (ROOT/'skills').rglob('*'):
             self.assertFalse(path.is_symlink())
             if path.is_file():
-                self.assertIn(path.suffix, {'.md', '.json', '.py'})
+                self.assertIn(path.suffix, {'.md', '.json', '.py', '.txt', '.sh', '.service', '.yaml', ''})
+                if path.suffix == '.sh':
+                    self.assertIn(path.name, {'install-briar-slack-lxc.sh', 'install-briar-slack-credential.sh'})
+                if path.suffix == '.service':
+                    self.assertEqual(path.name, 'briar-slack.service')
+                if path.suffix == '.yaml':
+                    self.assertEqual(path.name, 'slack-app-manifest.example.yaml')
+                if path.suffix == '.txt':
+                    self.assertEqual(path.name, 'requirements-slack.txt')
+                if path.suffix == '':
+                    self.assertEqual(path.relative_to(ROOT).as_posix(), 'skills/briar/scripts/briar-slack')
                 if path.suffix == '.py':
                     self.assertIn(path.relative_to(ROOT).as_posix(), {
                         'skills/voice-turns/scripts/turn_contracts.py',
                         'skills/briar/scripts/briar_bridge_http.py',
-                        'skills/briar/scripts/home_event.py'})
+                        'skills/briar/scripts/home_event.py',
+                        'skills/briar/scripts/briar-slack.py',
+                        'skills/briar/scripts/briar_slack_home.py',
+                        'skills/briar/scripts/briar_slack_operator.py',
+                        'skills/briar/scripts/briar_slack_post.py',
+                        'skills/briar/scripts/briar_slack_privilege.py',
+                        'skills/briar/scripts/briar_slack_verifier.py',
+                        'skills/briar/scripts/briar_passkey_receipt.py'})
                 self.assertIsNone(private.search(path.read_text()), str(path))
 
     def test_drive_dependencies_explicit_but_not_provisioned(self):

@@ -42,9 +42,10 @@ ambiguous sends before retrying. Do not clear journals or replay approvals.
 Never sync source over live state with deletion flags or restart a paused
 transport merely because its source is available.
 
-This initial source slice supplies [fixed local bridge helpers](scripts/briar_bridge_http.py)
+This package supplies [fixed local bridge helpers](scripts/briar_bridge_http.py)
 and the [Home-event target check](scripts/home_event.py), with [contracts and
-limits](reference.md). These are not a complete transport runtime. Existing
-Slack/Telegram/WhatsApp adapters, queues, verifiers and installers remain with
-their existing owners pending their own reviewed source migration. Do not treat
-this partial package as an installed replacement or qualification of headless use.
+limits](reference.md), plus the existing [Slack runtime source](SLACK.md).
+Slack requires its exact private source profile and qualified native dependencies;
+none are implicitly provisioned. Telegram/WhatsApp and deployment/dispatcher
+closure remain pending. Do not treat source as an installed replacement or
+qualification of headless use.
