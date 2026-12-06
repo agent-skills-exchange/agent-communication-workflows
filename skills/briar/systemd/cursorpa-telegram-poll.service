@@ -1,0 +1,17 @@
+[Unit]
+Description=Briar Telegram allowlisted long-poll receiver
+Documentation=https://github.com/agent-skills-exchange/agent-communication-workflows/blob/main/skills/briar/TELEGRAM.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=%h/.config/cursorpa/telegram-identity.json
+ConditionPathExists=%h/.cursor-secrets/bin/resolve-secret.sh
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env briar-telegram poll
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VENV="${BRIAR_TELEGRAM_VENV:-${HOME}/.local/share/briar/telegram-venv}"
+# Resolve symlinks so ~/.local/bin/briar-telegram still finds briar-telegram.py
+# next to the real wrapper under the skill tree.
+_SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "${_SOURCE}" ]]; do
+  _DIR="$(cd -- "$(dirname -- "${_SOURCE}")" && pwd)"
+  _SOURCE="$(readlink -- "${_SOURCE}")"
+  [[ "${_SOURCE}" != /* ]] && _SOURCE="${_DIR}/${_SOURCE}"
+done
+SCRIPT_DIR="$(cd -- "$(dirname -- "${_SOURCE}")" && pwd)"
+
+if [[ ! -x "${VENV}/bin/python" ]]; then
+  printf '%s\n' \
+    "briar-telegram: runtime missing: ${VENV}" \
+    "install: uv venv --python 3.12 \"${VENV}\"" \
+    "then: uv pip install --python \"${VENV}/bin/python\" -r \"${SCRIPT_DIR}/../requirements-telegram.txt\"" >&2
+  exit 2
+fi
+
+exec "${VENV}/bin/python" "${SCRIPT_DIR}/briar-telegram.py" "$@"

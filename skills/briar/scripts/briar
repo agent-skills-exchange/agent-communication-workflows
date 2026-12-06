@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# Briar local CLI — thin dispatcher (eng skill path still cursor-pa-whatsapp).
+# `cursorpa` is a compatibility alias for the same commands.
+set -euo pipefail
+ROOT="$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+SELF="${0##*/}"
+cmd="${1:-}"
+case "$cmd" in
+  who|inbox)
+    shift
+    exec "$ROOT/cursorpa-who.py" "$@"
+    ;;
+  last-sent|lastsent|replay)
+    shift
+    exec /usr/bin/python3 "$ROOT/cursorpa-last-sent.py" "$@"
+    ;;
+  working|on-it)
+    shift
+    exec "$ROOT/cursorpa-working.sh" "$@"
+    ;;
+  synopsis)
+    shift
+    exec "$ROOT/cursorpa-who.py" --synopsis "$@"
+    ;;
+  pending)
+    shift
+    exec /usr/bin/python3 "$ROOT/cursorpa-pending.py" "$@"
+    ;;
+  ack)
+    shift
+    exec /usr/bin/python3 "$ROOT/cursorpa-pending.py" ack "$@"
+    ;;
+  catchup)
+    # Bare catchup must not re-emit wakes for every chat (lease bypass).
+    # Seed only; focused emit belongs to `briar watch --focus …`.
+    shift
+    /usr/bin/python3 "$ROOT/cursorpa-pending.py" seed --minutes "${1:-360}" || true
+    echo "briar catchup: seeded pending only (no wake re-emit)." >&2
+    echo "Use: briar watch --focus <Name|JID>  # owns focused emit under lease" >&2
+    echo "Or:  briar pending list              # non-waking admin view" >&2
+    exit 0
+    ;;
+  watch)
+    shift
+    exec "$ROOT/inbox-agent-watch.sh" "$@"
+    ;;
+  duty)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-duty.py" "$@"
+    ;;
+  group)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-group-policy.py" "$@"
+    ;;
+  diagnose)
+    shift
+    /usr/bin/python3 "$ROOT/briar-status.py" "$@" || true
+    echo "--- duty ---"
+    exec /usr/bin/python3 "$ROOT/briar-duty.py" status
+    ;;
+  status|health)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-status.py" "$@"
+    ;;
+  preflight)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-preflight.py" "$@"
+    ;;
+  link|qr)
+    # Live pairing QR window (re-renders each ~20s rotation)
+    shift
+    exec "$ROOT/briar-link-qr.py" "$@"
+    ;;
+  timeout|penalty)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-problem-timeout.py" "$@"
+    ;;
+  timeout-clear|penalty-clear)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-problem-timeout.py" --clear "$@"
+    ;;
+  ban)
+    # briar ban strike|ban|unban|status …
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-ban.py" "$@"
+    ;;
+  kill|panic)
+    # Track A local revoke — see briar-kill.sh
+    shift
+    exec "$ROOT/briar-kill.sh" "$@"
+    ;;
+  list)
+    # briar list status|move; tier changes require a verified authority path.
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-list.py" "$@"
+    ;;
+  search|find)
+    shift
+    exec /usr/bin/python3 "$ROOT/briar-search.py" "$@"
+    ;;
+  send-cap|sendcap)
+    echo "refused: legacy credential unlock is unsupported; use the verified touch-only authority path" >&2
+    exit 2
+    ;;
+  slack)
+    # Workspace-scoped Socket Mode transport; its own CLI enforces Slack policy.
+    shift
+    exec "$ROOT/briar-slack" "$@"
+    ;;
+  ""|-h|--help|help)
+    cat <<H
+${SELF} — local Briar (WhatsApp PA) helpers
+
+  ${SELF} who [--synopsis|-s] [Name] [--all] [--days N] [--json]
+  ${SELF} synopsis [Name]          # same as: who --synopsis
+  ${SELF} search <Name> <query>    # local message search (or --all <query>)
+  ${SELF} status                   # bridge + wake + pending + db health
+  ${SELF} preflight <Name|JID>     # read-only all-gates outbound check
+  ${SELF} link                     # live pairing QR window (bot SIM re-link)
+  ${SELF} kill                     # Track A: stop wake, SEND_DISABLED, rotate token
+  ${SELF} pending list|ack <id>|emit|seed
+  ${SELF} ack <messageId>          # mark wake handled (after you act)
+  ${SELF} catchup                  # seed pending only; no wake re-emit
+  ${SELF} watch --focus Name|JID   # arm Composer wakes (fail-closed; lease claim)
+  ${SELF} duty status|claim|release|steal|heartbeat|check-send
+  ${SELF} group status|allow-post|deny-post
+  ${SELF} diagnose                 # status + duty leases
+  ${SELF} last-sent <Name> [--to-me]  # last outbound to them; --to-me replays to Alex
+  ${SELF} working [phrase]           # immediate interim ack to Alex
+  ${SELF} timeout --jid JID --trust TIER [--seconds N]
+  ${SELF} timeout-clear --jid JID --trust TIER
+  ${SELF} ban strike|ban|unban|status …
+  ${SELF} list status [--jid JID]
+  ${SELF} list move                # unavailable until verified authority is integrated
+  ${SELF} send-cap                 # legacy unlock unavailable; never prompts for secrets
+  ${SELF} slack get-me|transport-check|discover|check|self-test|sandbox-check
+  ${SELF} slack socket|pending|retry|reconcile|usage   # event-bound Slack transport
+  ${SELF} slack prepare-post|post          # exact-message hardware approval
+
+Hard rule: one live lease owner per WhatsApp chat. Claim via watch --focus.
+
+Compatibility: \`cursorpa\` is an alias for \`briar\`.
+Eng paths/MCP ids remain cursor-pa-whatsapp (unchanged).
+H
+    exit 0
+    ;;
+  *)
+    echo "Unknown: $cmd (try: ${SELF} help)" >&2
+    exit 2
+    ;;
+esac

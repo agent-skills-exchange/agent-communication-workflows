@@ -10,8 +10,10 @@ always-loaded Briar core component or permission to operate a service.
   explicit private channel/skill/compute assignment without worker or watcher fan-out.
 - [Voice turns](skills/voice-turns/SKILL.md): visible, confirmed spoken-turn
   procedure and extracted Python contracts for an existing approved backend.
-- [Briar transport helpers](skills/briar/SKILL.md): unchanged fixed-local-bridge
-  client boundary and extracted Home-event target check, not a complete runtime.
+- [Briar transport source](skills/briar/SKILL.md): fixed-local-bridge helpers,
+  Home-event target check, Slack source and basic Telegram transport source.
+  Telegram signed-window/document source uses a pinned shared dependency and
+  mandatory private source profile. WhatsApp and shared dispatcher remain open.
 
 Use the complete selected skill directory, including its dependency declaration
 and references. No installed runtime, uploader, router, comment fetcher, credentials, real
@@ -26,7 +28,12 @@ do not establish real audio/UI behaviour or backend installation.
 Run offline checks with Python3.11+ and separately provisioned cryptography/qrcode:
 `python3 -I -B -m unittest discover -s tests -v`.
 Slack's original direct runtime pins are in its requirements-slack.txt; CI uses
-those pins in an isolated test venv. Neither source tests nor CI attests a native
+those pins and requirements-telegram.txt in an isolated test venv. Basic Telegram
+tests require the separately provisioned python-telegram-bot22.8 dependency.
+Window/document tests additionally require the pinned agent-host-operations
+checkout; set BRIAR_TEST_HOST_OPERATIONS to that checkout for synthetic tests
+only. This does not select production authority paths or install a profile.
+Neither source tests nor CI attests a native
 installed backend, transitive deployment lock or production configuration.
 Original generic work is GPL-3.0-or-later; reused CI/checker files retain their
 GPL-3.0-only headers. See LICENSE and NOTICE.md.

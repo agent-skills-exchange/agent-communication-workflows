@@ -4,7 +4,20 @@
     "guidance",
     "local-bridge-helper",
     "home-event-contract",
-    "slack-source"
+    "slack-source",
+    "telegram-source",
+    "telegram-window-source",
+    "whatsapp-lease-source",
+    "whatsapp-policy-source",
+    "whatsapp-diagnostic-source",
+    "dispatcher-source",
+    "whatsapp-pending-source",
+    "whatsapp-qr-source",
+    "whatsapp-reader-source",
+    "whatsapp-replay-source",
+    "whatsapp-watch-source",
+    "whatsapp-webhook-source",
+    "whatsapp-stt-source"
   ],
   "platforms": [
     {
@@ -40,7 +53,20 @@
       "applies_to": [
         "local-bridge-helper",
         "home-event-contract",
-        "slack-source"
+        "slack-source",
+        "telegram-source",
+        "telegram-window-source",
+        "whatsapp-lease-source",
+        "whatsapp-policy-source",
+        "whatsapp-diagnostic-source",
+        "dispatcher-source",
+        "whatsapp-pending-source",
+        "whatsapp-qr-source",
+        "whatsapp-reader-source",
+        "whatsapp-replay-source",
+        "whatsapp-watch-source",
+        "whatsapp-webhook-source",
+        "whatsapp-stt-source"
       ],
       "support": {
         "status": "declared",
@@ -78,9 +104,149 @@
         "status": "declared",
         "evidence": []
       }
+    },
+    {
+      "id": "qualified-private-telegram-runtime-and-authority",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "telegram-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "approved-private-telegram-window-source-profile",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "telegram-window-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "approved-private-whatsapp-source-profile",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-lease-source",
+        "whatsapp-policy-source",
+        "whatsapp-diagnostic-source",
+        "whatsapp-pending-source",
+        "whatsapp-qr-source",
+        "whatsapp-reader-source",
+        "whatsapp-replay-source",
+        "whatsapp-watch-source",
+        "whatsapp-webhook-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "approved-local-graphical-pairing-session",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-qr-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "qualified-private-whatsapp-replay-runtime-and-authority",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-replay-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "qualified-user-journal-wake-notification-runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-watch-source"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    },
+    {
+      "id": "qualified-private-stt-service-and-data-authority",
+      "version": {"scheme": "none", "constraint": ""},
+      "required": true,
+      "applies_to": ["whatsapp-stt-source"],
+      "support": {"status": "declared", "evidence": []}
+    },
+    {
+      "id": "qualified-private-whatsapp-native-bridge",
+      "version": {"scheme": "none", "constraint": ""},
+      "required": true,
+      "applies_to": ["whatsapp-diagnostic-source", "whatsapp-qr-source", "whatsapp-replay-source", "whatsapp-webhook-source"],
+      "support": {"status": "declared", "evidence": []}
+    },
+    {
+      "id": "qualified-private-briar-host-command-adapters",
+      "version": {"scheme": "none", "constraint": ""},
+      "required": true,
+      "applies_to": ["dispatcher-source"],
+      "support": {"status": "declared", "evidence": []}
     }
   ],
   "software": [
+    {
+      "id": "pgrep",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "whatsapp-lease-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "procps",
+        "source": "https://gitlab.com/procps-ng/procps",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
     {
       "id": "python",
       "kind": "runtime",
@@ -92,7 +258,20 @@
       "applies_to": [
         "local-bridge-helper",
         "home-event-contract",
-        "slack-source"
+        "slack-source",
+        "telegram-source",
+        "telegram-window-source",
+        "whatsapp-lease-source",
+        "whatsapp-policy-source",
+        "whatsapp-diagnostic-source",
+        "dispatcher-source",
+        "whatsapp-pending-source",
+        "whatsapp-qr-source",
+        "whatsapp-reader-source",
+        "whatsapp-replay-source",
+        "whatsapp-watch-source",
+        "whatsapp-webhook-source",
+        "whatsapp-stt-source"
       ],
       "platforms": [
         "linux-python"
@@ -176,7 +355,8 @@
       },
       "required": true,
       "applies_to": [
-        "slack-source"
+        "slack-source",
+        "whatsapp-qr-source"
       ],
       "platforms": [
         "linux-python"
@@ -239,7 +419,9 @@
       },
       "required": true,
       "applies_to": [
-        "slack-source"
+        "slack-source",
+        "telegram-source",
+        "telegram-window-source"
       ],
       "platforms": [
         "linux-python"
@@ -250,9 +432,196 @@
         "source": "https://www.openssh.com/",
         "instructions": "SLACK.md"
       }
+    },
+    {
+      "id": "python-telegram-bot",
+      "kind": "library",
+      "version": {
+        "scheme": "pep440",
+        "constraint": "==22.8"
+      },
+      "required": true,
+      "applies_to": [
+        "telegram-source",
+        "telegram-window-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python-telegram-bot",
+        "source": "https://pypi.org/project/python-telegram-bot/",
+        "instructions": "TELEGRAM.md"
+      }
+    },
+    {
+      "id": "systemctl",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "whatsapp-diagnostic-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "systemd",
+        "source": "https://systemd.io/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "bash",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "dispatcher-source",
+        "whatsapp-watch-source",
+        "whatsapp-stt-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "bash",
+        "source": "https://www.gnu.org/software/bash/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "coreutils",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "dispatcher-source",
+        "whatsapp-watch-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "coreutils",
+        "source": "https://www.gnu.org/software/coreutils/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "pillow",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-qr-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "Pillow",
+        "source": "https://pypi.org/project/pillow/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "tkinter",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-qr-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3-tk",
+        "source": "https://docs.python.org/3/library/tkinter.html",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "journalctl",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-watch-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "systemd",
+        "source": "https://systemd.io/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
+    },
+    {
+      "id": "curl",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "whatsapp-stt-source"
+      ],
+      "platforms": [
+        "linux-python"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "curl",
+        "source": "https://curl.se/",
+        "instructions": "WHATSAPP-SOURCE.md"
+      }
     }
   ],
-  "skills": [],
+  "skills": [
+    {
+      "id": "ops-security",
+      "source": "https://github.com/agent-skills-exchange/agent-host-operations",
+      "revision": "dbe5357032fd043ff41c3157828789aa4803937f",
+      "path": "skills/ops-security",
+      "package_sha256": "dab5ea55e6c36926e94e07faafa443d816de48909fbf176002fccaf37705038b",
+      "required": true,
+      "applies_to": [
+        "telegram-window-source"
+      ],
+      "features": [
+        "scope-contract"
+      ]
+    }
+  ],
   "network": [
     {
       "id": "local-bridge",
@@ -260,7 +629,10 @@
       "purpose": "Existing qualified local bridge only; approved localhost and IPv6 loopback equivalents retain the same fixed port/API boundary. No service is bundled or activated.",
       "required": true,
       "applies_to": [
-        "local-bridge-helper"
+        "local-bridge-helper",
+        "whatsapp-diagnostic-source",
+        "whatsapp-replay-source",
+        "whatsapp-webhook-source"
       ]
     },
     {
@@ -289,6 +661,25 @@
       "applies_to": [
         "slack-source"
       ]
+    },
+    {
+      "id": "telegram-api",
+      "destination": "https://api.telegram.org/",
+      "purpose": "Separately approved Bot API transport; no live calls during source tests.",
+      "required": true,
+      "applies_to": [
+        "telegram-source",
+        "telegram-window-source"
+      ]
+    },
+    {
+      "id": "local-wake-health",
+      "destination": "http://127.0.0.1:8769/health",
+      "purpose": "Original status source only; no receiver is started or queried by offline tests.",
+      "required": false,
+      "applies_to": [
+        "whatsapp-diagnostic-source"
+      ]
     }
   ],
   "credentials": [
@@ -301,7 +692,10 @@
       "provisioning": "reference.md",
       "required": true,
       "applies_to": [
-        "local-bridge-helper"
+        "local-bridge-helper",
+        "whatsapp-diagnostic-source",
+        "whatsapp-replay-source",
+        "whatsapp-webhook-source"
       ]
     },
     {
@@ -315,6 +709,31 @@
       "applies_to": [
         "slack-source"
       ]
+    },
+    {
+      "id": "telegram-bot-token",
+      "purpose": "Existing private single-item resolver; token not included or resolved by source tests.",
+      "permissions": [
+        "Exact separately approved bot and fixed recipient/allowlist boundaries"
+      ],
+      "provisioning": "TELEGRAM.md",
+      "required": true,
+      "applies_to": [
+        "telegram-source",
+        "telegram-window-source"
+      ]
+    },
+    {
+      "id": "local-chat-owner-token",
+      "purpose": "Private coordination token issued by a separately authorised exact-focus lease claim; not root authority.",
+      "permissions": [
+        "Exact focused live-lease ownership only; never sending or broader scope"
+      ],
+      "provisioning": "WHATSAPP-SOURCE.md",
+      "required": true,
+      "applies_to": [
+        "whatsapp-watch-source"
+      ]
     }
   ],
   "lockfiles": [
@@ -324,6 +743,22 @@
       "format": "pip-direct-requirements-not-transitive-lock",
       "applies_to": [
         "slack-source"
+      ]
+    },
+    {
+      "path": "requirements-telegram.txt",
+      "sha256": "157182060c3271606624d83634a401f50d4e7a57d2a160496491b471886c48d8",
+      "format": "pip-direct-requirements-not-transitive-lock",
+      "applies_to": [
+        "telegram-source"
+      ]
+    },
+    {
+      "path": "host-operations.lock.json",
+      "sha256": "7d266175f6dadfacceef51cfecf917e12d1b92573885ef768464558aa750b8a3",
+      "format": "agent-skills-exchange-package-v1",
+      "applies_to": [
+        "telegram-window-source"
       ]
     }
   ]

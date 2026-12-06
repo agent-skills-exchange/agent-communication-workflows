@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "ref": {
+    "id": "ops-security",
+    "source": "https://github.com/agent-skills-exchange/agent-host-operations",
+    "revision": "dbe5357032fd043ff41c3157828789aa4803937f",
+    "path": "skills/ops-security",
+    "package_sha256": "dab5ea55e6c36926e94e07faafa443d816de48909fbf176002fccaf37705038b"
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "source_path": "skills/ops-security/SKILL.md",
+      "size": 1997,
+      "sha256": "87bd0e0e213bf63534e1723d9acde4fcd4c1a7c5138bca73712f8af589c28303"
+    },
+    {
+      "path": "dependencies.json",
+      "source_path": "skills/ops-security/dependencies.json",
+      "size": 759,
+      "sha256": "34bf2aabd3913001b16239405e5e06d170ed80c05356cc515870b171513cda08"
+    },
+    {
+      "path": "reference.md",
+      "source_path": "skills/ops-security/reference.md",
+      "size": 1907,
+      "sha256": "a0cb35a19bc3da699cfe55f4d561df8b8682342917044ad1eb1e373c9e575707"
+    },
+    {
+      "path": "scripts/briar_comms_window.py",
+      "source_path": "skills/ops-security/scripts/briar_comms_window.py",
+      "size": 2506,
+      "sha256": "c71186a234c87c40519a61ea2939e52ceffceada07a3db77fa93a47b33c22283"
+    }
+  ]
+}

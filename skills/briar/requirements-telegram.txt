@@ -1,0 +1,3 @@
+# Installed into ~/.local/share/briar/telegram-venv with Python 3.12.
+# Keep the direct Bot API dependency pinned; uv resolves its transitive set.
+python-telegram-bot==22.8
