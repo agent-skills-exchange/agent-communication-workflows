@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VENV="${BRIAR_SLACK_VENV:-/opt/briar-slack/venv}"
+_SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "${_SOURCE}" ]]; do
+  _DIR="$(cd -- "$(dirname -- "${_SOURCE}")" && pwd)"
+  _SOURCE="$(readlink -- "${_SOURCE}")"
+  [[ "${_SOURCE}" != /* ]] && _SOURCE="${_DIR}/${_SOURCE}"
+done
+SCRIPT_DIR="$(cd -- "$(dirname -- "${_SOURCE}")" && pwd)"
+REQUIREMENTS="${SCRIPT_DIR}/../requirements-slack.txt"
+
+runtime_help() {
+  printf '%s\n' \
+    "create: uv venv --python 3.12 \"${VENV}\"" \
+    "install: uv pip install --python \"${VENV}/bin/python\" -r \"${REQUIREMENTS}\"" >&2
+}
+
+if [[ ! -x "${VENV}/bin/python" ]]; then
+  printf '%s\n' \
+    "briar-slack: runtime missing: ${VENV}" \
+    "run the root-only LXC installer or set BRIAR_SLACK_VENV explicitly" >&2
+  runtime_help
+  exit 2
+fi
+
+if ! "${VENV}/bin/python" -c 'import slack_bolt, slack_sdk, cryptography, qrcode' >/dev/null 2>&1; then
+  printf '%s\n' "briar-slack: runtime dependencies missing or broken: ${VENV}" >&2
+  runtime_help
+  exit 2
+fi
+
+exec "${VENV}/bin/python" "${SCRIPT_DIR}/briar-slack.py" "$@"
+

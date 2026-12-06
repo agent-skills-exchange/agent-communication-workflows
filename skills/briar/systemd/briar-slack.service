@@ -1,0 +1,57 @@
+[Unit]
+Description=Briar Slack Socket Mode adapter and local Codex worker
+Documentation=file:/opt/briar-slack/SLACK.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/briar-slack/slack-identity.json
+ConditionPathExists=/etc/credstore.encrypted/briar-slack-bot-token.cred
+ConditionPathExists=/etc/credstore.encrypted/briar-slack-app-token.cred
+ConditionPathExists=/etc/credstore.encrypted/briar-codex-api-key.cred
+
+ConditionPathExists=/opt/briar-slack/briar_slack_site.py
+
+[Service]
+Type=simple
+User=briar-slack
+Group=briar-slack
+UMask=0077
+WorkingDirectory=/opt/briar-slack
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=BRIAR_SLACK_STATE_DIR=/var/lib/briar-slack
+Environment=BRIAR_SLACK_IDENTITY_PATH=/etc/briar-slack/slack-identity.json
+Environment=BRIAR_SLACK_CODEX_HOME=/var/lib/briar-slack/codex-home
+Environment=BRIAR_SLACK_PRIVILEGE_POLICY_PATH=/etc/briar-slack/privilege-policy.json
+ExecStart=/opt/briar-slack/venv/bin/python /opt/briar-slack/briar-slack.py socket
+LoadCredentialEncrypted=slack-bot-token:/etc/credstore.encrypted/briar-slack-bot-token.cred
+LoadCredentialEncrypted=slack-app-token:/etc/credstore.encrypted/briar-slack-app-token.cred
+LoadCredentialEncrypted=codex-api-key:/etc/credstore.encrypted/briar-codex-api-key.cred
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+# Do not enable PrivateDevices or narrow /proc here. Both prevent the
+# unprivileged nested Bubblewrap sandbox from starting inside the LXC. Codex
+# still runs inside Briar's explicit Bubblewrap filesystem/device boundary.
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/briar-slack
+MemoryMax=1536M
+CPUQuota=200%
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target
+

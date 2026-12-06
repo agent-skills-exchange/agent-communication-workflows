@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "team_id": "TWORKSPACE",
+  "owner_user_id": "UOWNER",
+  "verifier_id": "briar-passkey-v1",
+  "verifier_base_url": "https://passkey.example.invalid",
+  "verifier_public_key_b64url": "REPLACE_WITH_32_BYTE_ED25519_PUBLIC_KEY",
+  "owner_scopes": [
+    "admin.manage",
+    "context.read",
+    "health.read",
+    "usage.read"
+  ],
+  "delegable_admin_scopes": [
+    "context.read",
+    "health.read",
+    "usage.read"
+  ],
+  "challenge_ttl_seconds": 90,
+  "session_ttl_seconds": 900
+}
+
+

@@ -14,7 +14,7 @@ always-loaded Briar core component or permission to operate a service.
   client boundary and extracted Home-event target check, not a complete runtime.
 
 Use the complete selected skill directory, including its dependency declaration
-and references. No runtime, uploader, router, comment fetcher, credentials, real
+and references. No installed runtime, uploader, router, comment fetcher, credentials, real
 channel map or project export script is bundled. Tools/services in the Drive
 workflow are separately project-provisioned and unqualified here; pure guidance
 needs no service. This source collection does not demonstrate a real upload,
@@ -23,7 +23,11 @@ The voice-turn helpers contain sequencing and result handling, not a GUI,
 microphone implementation, speech model or service launcher. Their offline tests
 do not establish real audio/UI behaviour or backend installation.
 
-Run offline checks with Python3.11+: `python3 -I -B -m unittest discover -s tests -v`.
+Run offline checks with Python3.11+ and separately provisioned cryptography/qrcode:
+`python3 -I -B -m unittest discover -s tests -v`.
+Slack's original direct runtime pins are in its requirements-slack.txt; CI uses
+those pins in an isolated test venv. Neither source tests nor CI attests a native
+installed backend, transitive deployment lock or production configuration.
 Original generic work is GPL-3.0-or-later; reused CI/checker files retain their
 GPL-3.0-only headers. See LICENSE and NOTICE.md.
 No maintained upstream skill bodies or private operational history are vendored.

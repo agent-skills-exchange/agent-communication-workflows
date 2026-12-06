@@ -20,7 +20,12 @@ jobs:
           ref: 39565f41e7743f64b3216106eabf9f7894aaf215
           persist-credentials: false
           path: marketplace-validation
-      - run: python3 -B -I -m unittest discover -s tests -v
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/communication-source-tests"
+          "$RUNNER_TEMP/communication-source-tests/bin/python" -m pip install -r skills/briar/requirements-slack.txt
+          "$RUNNER_TEMP/communication-source-tests/bin/python" -m pip check
+        working-directory: collection
+      - run: '"$RUNNER_TEMP/communication-source-tests/bin/python" -B -I -m unittest discover -s tests -v'
         working-directory: collection
       - run: python3 -B -I scripts/validate-marketplace.py ../marketplace-validation
         working-directory: collection
