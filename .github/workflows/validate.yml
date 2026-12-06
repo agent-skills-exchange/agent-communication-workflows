@@ -20,12 +20,20 @@ jobs:
           ref: 39565f41e7743f64b3216106eabf9f7894aaf215
           persist-credentials: false
           path: marketplace-validation
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-skills-exchange/agent-host-operations
+          ref: dbe5357032fd043ff41c3157828789aa4803937f
+          persist-credentials: false
+          path: host-operation-source
       - run: |
           python3 -m venv "$RUNNER_TEMP/communication-source-tests"
-          "$RUNNER_TEMP/communication-source-tests/bin/python" -m pip install -r skills/briar/requirements-slack.txt
+          "$RUNNER_TEMP/communication-source-tests/bin/python" -m pip install -r skills/briar/requirements-slack.txt -r skills/briar/requirements-telegram.txt
           "$RUNNER_TEMP/communication-source-tests/bin/python" -m pip check
         working-directory: collection
       - run: '"$RUNNER_TEMP/communication-source-tests/bin/python" -B -I -m unittest discover -s tests -v'
         working-directory: collection
+        env:
+          BRIAR_TEST_HOST_OPERATIONS: ${{ github.workspace }}/host-operation-source
       - run: python3 -B -I scripts/validate-marketplace.py ../marketplace-validation
         working-directory: collection

@@ -1,0 +1,1 @@
+Inert synthetic test data, not an authority verifier or executable.

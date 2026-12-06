@@ -44,8 +44,17 @@ transport merely because its source is available.
 
 This package supplies [fixed local bridge helpers](scripts/briar_bridge_http.py)
 and the [Home-event target check](scripts/home_event.py), with [contracts and
-limits](reference.md), plus the existing [Slack runtime source](SLACK.md).
+limits](reference.md), plus existing [Slack](SLACK.md) and
+[Telegram transport source](TELEGRAM.md), and the original
+[WhatsApp lease/duty, policy, diagnostic, queue, QR and reader source](WHATSAPP-SOURCE.md).
 Slack requires its exact private source profile and qualified native dependencies;
-none are implicitly provisioned. Telegram/WhatsApp and deployment/dispatcher
-closure remain pending. Do not treat source as an installed replacement or
+none are implicitly provisioned. Telegram's signed-window/document adapter uses
+the pinned shared host-operation contract and mandatory private executor/verifier
+profile. WhatsApp lease/duty source requires its own trusted private profile;
+its ownership token is not posting authority. Complete WhatsApp transport and
+whole-dispatcher closure remain pending.
+Self-asserted approval switches are not supported. Group enabling, tier changes
+and lease takeover refuse until their verified authority path is integrated;
+do not bypass those refusals or treat a session label as supervisor identity.
+Do not treat source as an installed replacement or
 qualification of headless use.

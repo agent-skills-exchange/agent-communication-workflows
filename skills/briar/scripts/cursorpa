@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Compatibility alias: one canonical dispatcher, no independent wake path.
+set -euo pipefail
+ROOT="$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+exec "$ROOT/briar" "$@"
