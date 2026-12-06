@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "features": ["guidance", "local-bridge-helper", "home-event-contract"],
+  "platforms": [
+    {"id": "instruction-only", "os": "any", "distribution": "any",
+     "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
+     "applies_to": ["guidance"], "support": {"status": "declared", "evidence": []}},
+    {"id": "linux-python", "os": "linux", "distribution": "any",
+     "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
+     "applies_to": ["local-bridge-helper", "home-event-contract"],
+     "support": {"status": "declared", "evidence": []}}
+  ],
+  "hosts": [],
+  "software": [
+    {"id": "python", "kind": "runtime",
+     "version": {"scheme": "pep440", "constraint": ">=3.11"},
+     "required": true, "applies_to": ["local-bridge-helper", "home-event-contract"],
+     "platforms": ["linux-python"],
+     "installation": {"method": "preinstalled", "package": "python3",
+       "source": "https://www.python.org/", "instructions": "reference.md"}}
+  ],
+  "skills": [],
+  "network": [
+    {"id": "local-bridge", "destination": "http://127.0.0.1:18080/api/",
+     "purpose": "Existing qualified local bridge only; approved localhost and IPv6 loopback equivalents retain the same fixed port/API boundary. No service is bundled or activated.",
+     "required": true, "applies_to": ["local-bridge-helper"]}
+  ],
+  "credentials": [
+    {"id": "local-bridge-token", "purpose": "Existing bridge's caller-selected private token; does not grant send or policy authority.",
+     "permissions": ["Only the exact separately authorised local bridge operation"],
+     "provisioning": "reference.md", "required": true,
+     "applies_to": ["local-bridge-helper"]}
+  ],
+  "lockfiles": []
+}
