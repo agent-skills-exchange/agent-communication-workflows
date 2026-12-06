@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "drive-workflow"
+  ],
+  "platforms": [
+    {
+      "id": "instruction-only",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "drive-workflow"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [],
+  "software": [
+    {
+      "id": "rclone",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "drive-workflow"
+      ],
+      "platforms": [
+        "instruction-only"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "rclone",
+        "source": "https://rclone.org/",
+        "instructions": "setup-and-tooling.md"
+      }
+    },
+    {
+      "id": "pandoc",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "drive-workflow"
+      ],
+      "platforms": [
+        "instruction-only"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "pandoc",
+        "source": "https://pandoc.org/",
+        "instructions": "setup-and-tooling.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [
+    {
+      "id": "drive-api",
+      "destination": "https://www.googleapis.com",
+      "purpose": "Project-approved Drive mirror and named-user access operations; no service calls in source tests.",
+      "required": true,
+      "applies_to": [
+        "drive-workflow"
+      ]
+    },
+    {
+      "id": "google-oauth",
+      "destination": "https://oauth2.googleapis.com",
+      "purpose": "Separately authorised project credential provisioning/refresh.",
+      "required": true,
+      "applies_to": [
+        "drive-workflow"
+      ]
+    }
+  ],
+  "credentials": [
+    {
+      "id": "drive-project-oauth",
+      "purpose": "Exact approved account/folder/recipient workflow; this declaration grants no access.",
+      "permissions": [
+        "Only project-approved Drive file, folder and named-user access operations"
+      ],
+      "provisioning": "setup-and-tooling.md",
+      "required": true,
+      "applies_to": [
+        "drive-workflow"
+      ]
+    }
+  ],
+  "lockfiles": []
+}

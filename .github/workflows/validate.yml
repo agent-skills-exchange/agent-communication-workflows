@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Validate packages
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          path: collection
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: agent-skills-exchange/briar-harness
+          ref: 39565f41e7743f64b3216106eabf9f7894aaf215
+          persist-credentials: false
+          path: marketplace-validation
+      - run: python3 -B -I -m unittest discover -s tests -v
+        working-directory: collection
+      - run: python3 -B -I scripts/validate-marketplace.py ../marketplace-validation
+        working-directory: collection

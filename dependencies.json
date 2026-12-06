@@ -1,0 +1,16 @@
+{
+  "format": "agent-skill-collection-v1",
+  "status": "source-index",
+  "skills": {
+    "google-drive-confidential-sharing": {
+      "manifest": "skills/google-drive-confidential-sharing/dependencies.json"
+    },
+    "specialist-chat-channels": {
+      "manifest": "skills/specialist-chat-channels/dependencies.json"
+    }
+  },
+  "development": {
+    "python": ">=3.11",
+    "dependencies": "standard-library-only"
+  }
+}
