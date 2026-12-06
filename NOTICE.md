@@ -13,4 +13,10 @@ relicensed by this repository. Google Drive is an external service. Its API,
 credential permissions and actual tool versions remain project-qualified inputs.
 No external tool installation or service acceptance is established by these tests.
 
+Voice-turn contracts are extracted from the private harness's three generic
+voice-turn shims, with private paths, endpoints and personal voice bindings
+excluded. The separately maintained GPL-3.0-or-later ask-question-mcp backend
+is identified in the voice-turn reference; no backend code is vendored or
+relicensed here. GUI/STT/audio dependencies stay with that existing owner.
+
 Assisted-by: Briar

@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = {'google-drive-confidential-sharing', 'specialist-chat-channels'}
+NAMES = {'google-drive-confidential-sharing', 'specialist-chat-channels', 'voice-turns'}
 LINK = re.compile(r'\[[^\]]*\]\(([^\s)]+)\)')
 
 
@@ -46,7 +46,10 @@ class PackageTests(unittest.TestCase):
         for path in (ROOT/'skills').rglob('*'):
             self.assertFalse(path.is_symlink())
             if path.is_file():
-                self.assertIn(path.suffix, {'.md', '.json'})
+                self.assertIn(path.suffix, {'.md', '.json', '.py'})
+                if path.suffix == '.py':
+                    self.assertEqual(path.relative_to(ROOT).as_posix(),
+                                     'skills/voice-turns/scripts/turn_contracts.py')
                 self.assertIsNone(private.search(path.read_text()), str(path))
 
     def test_drive_dependencies_explicit_but_not_provisioned(self):
