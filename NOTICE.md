@@ -20,3 +20,10 @@ is identified in the voice-turn reference; no backend code is vendored or
 relicensed here. GUI/STT/audio dependencies stay with that existing owner.
 
 Assisted-by: Briar
+
+Briar bridge HTTP helper: unchanged generic source from the private harness.
+Home-event target check: extracted from its Slack Home publisher; approved
+private branding/copy and actual publication remain with the private owner.
+These original first-party contributions retain GPL-3.0-or-later. Python's
+standard library is separately installed, not vendored. No Slack SDK, bridge
+server, transport service, credentials, private policy or source history bundled.

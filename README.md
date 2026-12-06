@@ -10,6 +10,8 @@ always-loaded Briar core component or permission to operate a service.
   explicit private channel/skill/compute assignment without worker or watcher fan-out.
 - [Voice turns](skills/voice-turns/SKILL.md): visible, confirmed spoken-turn
   procedure and extracted Python contracts for an existing approved backend.
+- [Briar transport helpers](skills/briar/SKILL.md): unchanged fixed-local-bridge
+  client boundary and extracted Home-event target check, not a complete runtime.
 
 Use the complete selected skill directory, including its dependency declaration
 and references. No runtime, uploader, router, comment fetcher, credentials, real
