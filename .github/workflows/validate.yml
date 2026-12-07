@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: agent-skills-exchange/agent-host-operations
-          ref: dbe5357032fd043ff41c3157828789aa4803937f
+          ref: e7db7696e62eff7b0de1e1cd095ea6d8cca4babd
           persist-credentials: false
           path: host-operation-source
       - run: |

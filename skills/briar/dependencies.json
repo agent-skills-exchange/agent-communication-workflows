@@ -610,9 +610,9 @@
     {
       "id": "ops-security",
       "source": "https://github.com/agent-skills-exchange/agent-host-operations",
-      "revision": "dbe5357032fd043ff41c3157828789aa4803937f",
+      "revision": "e7db7696e62eff7b0de1e1cd095ea6d8cca4babd",
       "path": "skills/ops-security",
-      "package_sha256": "dab5ea55e6c36926e94e07faafa443d816de48909fbf176002fccaf37705038b",
+      "package_sha256": "ae3fe5a92ce7f95a7dde7bb983718d2ccf12ebc5ee87218c8bb1a8a4c0a04985",
       "required": true,
       "applies_to": [
         "telegram-window-source"
