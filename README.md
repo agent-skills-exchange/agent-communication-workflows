@@ -33,6 +33,9 @@ tests require the separately provisioned python-telegram-bot22.8 dependency.
 Window/document tests additionally require the pinned agent-host-operations
 checkout; set BRIAR_TEST_HOST_OPERATIONS to that checkout for synthetic tests
 only. This does not select production authority paths or install a profile.
+The synthetic profile verifies every file in `skills/briar/host-operations.lock.json`
+before loading the shared contract. That complete lock must agree with the
+dependency declaration and CI checkout; matching only the helper is insufficient.
 Neither source tests nor CI attests a native
 installed backend, transitive deployment lock or production configuration.
 Original generic work is GPL-3.0-or-later; reused CI/checker files retain their
