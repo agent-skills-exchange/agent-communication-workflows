@@ -2,7 +2,10 @@
 import contextlib
 import importlib.util
 import io
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from types import ModuleType, SimpleNamespace
@@ -63,6 +66,120 @@ class WhatsappQrTests(unittest.TestCase):
             self.load()
         reexec.assert_not_called()
         self.tk.Tk.assert_not_called()
+
+    def test_reexec_environment_preserves_named_gui_and_bridge_settings_only(self):
+        module = self.load()
+        permitted = {
+            'HOME': '/synthetic/home', 'DISPLAY': ':99',
+            'WAYLAND_DISPLAY': 'wayland-synthetic',
+            'XAUTHORITY': '/synthetic/xauthority',
+            'XDG_RUNTIME_DIR': '/synthetic/run',
+            'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/synthetic/bus',
+            'LANG': 'C.UTF-8', 'LC_ALL': '', 'LC_CTYPE': 'C.UTF-8',
+            'BRIAR_BRIDGE_DIR': '/synthetic/bridge',
+        }
+        ambient = {**permitted, 'OPENAI_API_KEY': 'synthetic-not-a-secret',
+                   'WHATSAPP_BRIDGE_TOKEN': 'synthetic-not-a-token',
+                   'PYTHONPATH': '/synthetic/untrusted',
+                   'PYTHONHOME': '/synthetic/untrusted',
+                   'PYTHONSTARTUP': '/synthetic/startup',
+                   'PYTHONDONTWRITEBYTECODE': '0',
+                   'LD_PRELOAD': '/synthetic/library', 'PATH': '/synthetic/bin'}
+        with mock.patch.object(module.os, 'environ', ambient):
+            selected = module._reexec_environment()
+        self.assertEqual(selected, {**permitted, 'PATH': '/usr/local/bin:/usr/bin:/bin',
+                                    'BRIAR_QR_REEXEC': '1', 'PYTHONDONTWRITEBYTECODE': '1'})
+
+    def test_reexec_environment_never_enumerates_ambient_variables(self):
+        module = self.load()
+
+        class NamedReadsOnly:
+            def get(self, name):
+                return '/synthetic/home' if name == 'HOME' else None
+
+            def __iter__(self):
+                raise AssertionError('Ambient environment must not be copied')
+
+            def keys(self):
+                raise AssertionError('Ambient environment must not be copied')
+
+        with mock.patch.object(module.os, 'environ', NamedReadsOnly()):
+            selected = module._reexec_environment()
+        self.assertEqual(selected, {'HOME': '/synthetic/home',
+                                    'PATH': '/usr/local/bin:/usr/bin:/bin',
+                                    'BRIAR_QR_REEXEC': '1', 'PYTHONDONTWRITEBYTECODE': '1'})
+
+    def test_dependency_fallback_executes_only_configured_interpreter_with_clean_env(self):
+        module = self.load()
+        interpreter = Path(self.tmp.name) / 'synthetic-python'
+        interpreter.touch()
+        self.site.QR_INTERPRETERS = (str(interpreter),)
+        module.QR_INTERPRETERS = self.site.QR_INTERPRETERS
+        with mock.patch.dict(sys.modules, {'qrcode': None}), \
+             mock.patch.object(module.os, 'environ', {'DISPLAY': ':99',
+                'OPENAI_API_KEY': 'synthetic-not-a-secret'}), \
+             mock.patch.object(module.os, 'execve', side_effect=RuntimeError('intercepted')) as reexec, \
+             mock.patch.object(module.sys, 'argv', [str(SCRIPTS / 'briar-link-qr.py'), '--synthetic']), \
+             self.assertRaisesRegex(RuntimeError, 'intercepted'):
+            module._reexec_with_deps()
+        reexec.assert_called_once_with(str(interpreter),
+            [str(interpreter), str(SCRIPTS / 'briar-link-qr.py'), '--synthetic'],
+            {'PATH': '/usr/local/bin:/usr/bin:/bin', 'BRIAR_QR_REEXEC': '1',
+             'PYTHONDONTWRITEBYTECODE': '1', 'DISPLAY': ':99'})
+
+    def test_dependency_fallback_stops_instead_of_reexec_loop(self):
+        module = self.load()
+        with mock.patch.dict(sys.modules, {'qrcode': None}), \
+             mock.patch.object(module.os, 'environ', {'BRIAR_QR_REEXEC': '1'}), \
+             mock.patch.object(module.os, 'execve') as reexec, \
+             self.assertRaisesRegex(SystemExit, 'needs python packages'):
+            module._reexec_with_deps()
+        reexec.assert_not_called()
+
+    def test_dependency_fallback_rejects_relative_private_bootstrap(self):
+        module = self.load()
+        interpreter = Path(self.tmp.name) / 'synthetic-python'
+        interpreter.touch()
+        module.QR_INTERPRETERS = (str(interpreter),)
+        self.site.QR_REEXEC_BOOTSTRAP = 'relative-untrusted.py'
+        with mock.patch.dict(sys.modules, {'qrcode': None}), \
+             mock.patch.object(module.os, 'environ', {}), \
+             mock.patch.object(module.os, 'execve') as reexec, \
+             self.assertRaisesRegex(SystemExit, 'trusted QR restart entrypoint'):
+            module._reexec_with_deps()
+        reexec.assert_not_called()
+
+    def test_real_isolated_restart_loads_private_profile_without_ambient_pythonpath(self):
+        root = Path(self.tmp.name)
+        interpreter = root / 'synthetic-python'
+        interpreter.symlink_to(sys.executable)
+        bootstrap = root / 'private-qr-bootstrap.py'
+        profile = root / 'briar_whatsapp_site.py'
+        profile.write_text(
+            'QR_BRIDGE_DIR = "synthetic-bridge"\n'
+            'QR_FILE = "synthetic-qr"\nQR_DEVICE_DB = "synthetic-db"\n'
+            'QR_BOT_NUMBER = "synthetic-number"\n'
+            f'QR_PAUSE_FLAG = {str(root / "absent-pause")!r}\n'
+            f'QR_INTERPRETERS = ({str(interpreter)!r},)\n'
+            f'QR_REEXEC_BOOTSTRAP = {str(bootstrap)!r}\n')
+        bootstrap.write_text(
+            'import json,os\nimport briar_whatsapp_site as site\n'
+            'print(json.dumps({"profile":site.QR_BRIDGE_DIR, '
+            '"restarted":os.environ.get("BRIAR_QR_REEXEC"), '
+            '"credential":os.environ.get("OPENAI_API_KEY"), '
+            '"pythonpath":os.environ.get("PYTHONPATH")}))\n')
+        driver = root / 'parent.py'
+        driver.write_text('import runpy,sys\nsys.modules["qrcode"] = None\n'
+                          f'runpy.run_path({str(SCRIPTS / "briar-link-qr.py")!r})\n')
+        env = {'PATH': '/usr/bin:/bin', 'HOME': str(root),
+               'OPENAI_API_KEY': 'synthetic-not-a-secret',
+               'PYTHONPATH': '/synthetic/untrusted'}
+        result = subprocess.run([sys.executable, '-E', '-B', str(driver)],
+            env=env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {'profile': 'synthetic-bridge',
+            'restarted': '1', 'credential': None, 'pythonpath': None})
+        self.assertEqual(list(root.rglob('*.pyc')), [], 'Restart must not write bytecode')
 
     def test_missing_device_database_does_not_open_sqlite(self):
         module = self.load()

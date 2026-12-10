@@ -38,6 +38,23 @@ before loading the shared contract. That complete lock must agree with the
 dependency declaration and CI checkout; matching only the helper is insufficient.
 Neither source tests nor CI attests a native
 installed backend, transitive deployment lock or production configuration.
+Slack's shared launcher accepts `BRIAR_SLACK_ENTRYPOINT` for a separately trusted
+private bootstrap. A private wrapper should bind its own absolute bootstrap path
+explicitly rather than inherit an arbitrary override. This selects source; it is
+not approval, integrity verification or permission to operate Slack. Missing
+bootstraps and broken runtimes fail before execution.
+
+The existing Slack LXC installer preserves the private adapters and canonical
+Slack scripts under `skills/communication/briar` and
+`skills/packages/agent-communication-workflows`, with compatibility links at the
+installation root. It no longer flattens delegates away from their package source.
+Its source directory must include the complete private Slack adapter set and
+non-writable private profile. The profile remains root-owned and runtime-group
+readable only after installation; service hardening and encrypted credentials are
+unchanged. Deployment still requires its own live authority and full dependency/
+review qualification. The offline payload rehearsal writes synthetic files only
+to a disposable directory; it does not install a host service or start Slack.
+
 Original generic work is GPL-3.0-or-later; reused CI/checker files retain their
 GPL-3.0-only headers. See LICENSE and NOTICE.md.
 No maintained upstream skill bodies or private operational history are vendored.

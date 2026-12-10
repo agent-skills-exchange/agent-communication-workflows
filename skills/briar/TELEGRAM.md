@@ -42,8 +42,8 @@ necessary. No third-party DM, transport substitution or replay fallback.
 The separate [signed-window/document adapter](scripts/briar-telegram-window.py)
 is included as source. Its shared scope contract has one canonical owner:
 ops-security in agent-host-operations, commit
-`dbe5357032fd043ff41c3157828789aa4803937f`. The complete package reference,
-four-file content identity and SHA256 records are in
+`e7db7696e62eff7b0de1e1cd095ea6d8cca4babd`. The complete package reference,
+ten-file content identity and SHA256 records are in
 [host-operations.lock.json](host-operations.lock.json), built and validated with
 the existing pinned marketplace package checker. No dependency body is copied
 here. A scope match is not signature verification or an execution permit.

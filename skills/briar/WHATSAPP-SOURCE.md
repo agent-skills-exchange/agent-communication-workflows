@@ -47,6 +47,20 @@ remain available under separately verified scope; availability is not authority.
 
 Dependencies: Linux, Python standard library (including `fcntl`), the co-packaged
 bridge token helper, private state/profile and approved host supervision layout.
+The focused watcher invokes the co-packaged `scripts/inbox_watch_filter.py`, not
+Python source embedded in a shell variable. Exact focus and owner-token checks
+are preserved; malformed/non-object journal JSON is ignored. Optional claim
+labels/session hints remain single arguments, including spaces and punctuation.
+No live watcher has been armed by these source tests.
+The QR viewer's dependency fallback keeps its private interpreter selection but
+forwards only named display/session/locale/bridge-path settings and a fixed PATH;
+unrelated credentials and Python/loader environment overrides are not inherited.
+It forces bytecode writes off in the restarted interpreter rather than inheriting
+that guard from the caller;the isolated restart test checks that no .pyc appears.
+For an external private profile,the trusted profile must set
+`QR_REEXEC_BOOTSTRAP` to its absolute private entrypoint. This restarts the thin
+bootstrap and preserves profile discovery without forwarding `PYTHONPATH`.
+When unset,the original same-directory viewer entrypoint remains selected.
 Optional original watcher diagnostics use `pgrep` and `/proc`; no service or
 bridge is started by these offline tests. The seven original private-token tests,
 nine original lease tests and additional boundary tests use temporary files and
