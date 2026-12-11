@@ -39,6 +39,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from briar_bridge_http import open_bridge, read_bridge_token
 from briar_whatsapp_site import WEBHOOK_PROMPT_TEXT
 
+# Trusted private bootstraps may bind their existing sibling adapters. These
+# select implementation paths, not authority to enqueue, wake or access a host.
+LEASE_SCRIPT_DIR = Path(__file__).resolve().parent
+PENDING_HELPER = LEASE_SCRIPT_DIR / 'cursorpa-pending.py'
+
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("CURSORPA_WEBHOOK_PORT", "8769"))
 PATH = "/whatsapp/webhook"
@@ -1021,7 +1026,7 @@ def emit_wake(
     """Log the wake, queue it durably, and blue-tick allowlisted senders."""
     # Stamp exclusive-lease ownership so Composer watches can filter.
     try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        sys.path.insert(0, str(LEASE_SCRIPT_DIR))
         import briar_leases as leases  # type: ignore
 
         lease = leases.get_lease(chat or sender)
@@ -1049,7 +1054,7 @@ def emit_wake(
         queued = subprocess.run(
             [
                 "/usr/bin/python3",
-                str(Path(__file__).resolve().parent / "cursorpa-pending.py"),
+                str(PENDING_HELPER),
                 "enqueue-json",
                 "--status",
                 json.dumps(wake, ensure_ascii=False),
