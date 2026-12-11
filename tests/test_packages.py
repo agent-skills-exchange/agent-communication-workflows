@@ -77,6 +77,7 @@ class PackageTests(unittest.TestCase):
                         'skills/briar/scripts/briar-status.py',
                         'skills/briar/scripts/cursorpa-pending.py',
                         'skills/briar/scripts/briar-link-qr.py',
+                        'skills/briar/scripts/inbox_watch_filter.py',
                         'skills/briar/scripts/briar-search.py',
                         'skills/briar/scripts/cursorpa-who.py',
                         'skills/briar/scripts/cursorpa-last-sent.py',

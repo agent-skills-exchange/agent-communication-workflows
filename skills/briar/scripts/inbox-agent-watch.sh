@@ -9,15 +9,20 @@
 # Kill switch: CURSORPA_INBOX_WATCH=0
 set -u
 
-ROOT="$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 PENDING_PY="$ROOT/cursorpa-pending.py"
 DUTY_PY="$ROOT/briar-duty.py"
+FILTER_PY="$ROOT/inbox_watch_filter.py"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 UNIT="cursorpa-webhook-wake"
 CATCHUP_EVERY_S="${CURSORPA_CATCHUP_EVERY_S:-45}"
 MIN_AGE="${CURSORPA_CATCHUP_MIN_AGE_S:-60}"
 MIN_REEMIT="${CURSORPA_CATCHUP_MIN_REEMIT_S:-90}"
 HEARTBEAT_EVERY_S="${BRIAR_LEASE_HEARTBEAT_S:-60}"
 TOKEN_FILE=""
+CATCHUP_PID=""
+HEARTBEAT_PID=""
+FILTER_PID=""
 
 case "${CURSORPA_INBOX_WATCH:-1}" in
   0|false|FALSE|no|NO|off|OFF)
@@ -70,19 +75,25 @@ if [[ ${#FOCUS_ARGS[@]} -eq 0 ]]; then
   exit 2
 fi
 
+CLAIM_ARGS=("${FOCUS_ARGS[@]}")
+if [[ -n "$LABEL" ]]; then
+  CLAIM_ARGS+=(--label "$LABEL")
+fi
+if [[ -n "$SESSION_HINT" ]]; then
+  CLAIM_ARGS+=(--session-hint "$SESSION_HINT")
+fi
+
 if [[ -n "${BRIAR_LEASE_TOKEN_FILE_PATH:-}" ]]; then
   TOKEN_FILE="$BRIAR_LEASE_TOKEN_FILE_PATH"
   install -m 600 /dev/null "$TOKEN_FILE"
 else
-  TOKEN_FILE=$(mktemp "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/briar-lease.XXXXXX")
+  TOKEN_FILE=$(mktemp "$RUNTIME_DIR/briar-lease.XXXXXX")
 fi
 chmod 600 "$TOKEN_FILE"
-CLAIM_ERR=$(mktemp "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/briar-claim.XXXXXX")
+CLAIM_ERR=$(mktemp "$RUNTIME_DIR/briar-claim.XXXXXX")
 chmod 600 "$CLAIM_ERR"
 CLAIM_JSON=$(/usr/bin/python3 "$DUTY_PY" claim \
-  "${FOCUS_ARGS[@]}" \
-  ${LABEL:+--label "$LABEL"} \
-  ${SESSION_HINT:+--session-hint "$SESSION_HINT"} \
+  "${CLAIM_ARGS[@]}" \
   --pid $$ --token-file "$TOKEN_FILE" 2>"$CLAIM_ERR") || {
   cat "$CLAIM_ERR" >&2
   rm -f "$TOKEN_FILE" "$CLAIM_ERR"
@@ -98,7 +109,11 @@ export BRIAR_WATCH_FOCUS_JIDS="$FOCUS_JIDS"
 cleanup() {
   /usr/bin/python3 "$DUTY_PY" release --owner-token "$OWNER_TOKEN" --pid $$ --all-mine >/dev/null 2>&1 || true
   rm -f "$TOKEN_FILE"
-  kill ${CATCHUP_PID:-} ${HEARTBEAT_PID:-} ${FILTER_PID:-} 2>/dev/null || true
+  for child in "$CATCHUP_PID" "$HEARTBEAT_PID" "$FILTER_PID"; do
+    if [[ -n "$child" ]]; then
+      kill -- "$child" 2>/dev/null || true
+    fi
+  done
 }
 trap cleanup EXIT
 # Signal traps must exit. Calling cleanup and returning here leaves the
@@ -137,46 +152,11 @@ HEARTBEAT_PID=$!
 
 echo "briar inbox-watch armed unit=$UNIT focus_jids=$FOCUS_JIDS pid=$$ lease_token_file=$TOKEN_FILE" >&2
 
-# Filter journal: only print wakes for owned focus JIDs (and matching owner token).
-filter_python=$(cat <<'PY'
-import json, os, sys
-focus = {x.strip() for x in os.environ.get("BRIAR_WATCH_FOCUS_JIDS", "").split(",") if x.strip()}
-token = os.environ.get("BRIAR_OWNER_TOKEN", "")
-prefix = "AGENT_LOOP_WAKE_cursorpa_inbox "
-
-def jid_key(j: str) -> str:
-    return (j or "").strip().lower().split("@", 1)[0].split(":", 1)[0]
-
-focus_keys = {jid_key(j) for j in focus}
-if not focus_keys or not token:
-    sys.exit(0)
-
-for line in sys.stdin:
-    line = line.rstrip("\n")
-    if not line.startswith(prefix):
-        # keep non-wake diagnostics quiet
-        continue
-    raw = line[len(prefix):].strip()
-    try:
-        wake = json.loads(raw)
-    except Exception:
-        continue
-    chat = str(wake.get("chatJID") or wake.get("chat_jid") or "")
-    if jid_key(chat) not in focus_keys:
-        continue
-    # Exact capability match is required. Missing/unowned/legacy stamps fail
-    # closed now that migration is complete.
-    lease_tok = str(wake.get("lease_owner_token") or "")
-    if not token or lease_tok != token:
-        continue
-    print(line, flush=True)
-PY
-)
-
+# Filter journal with the separately inspectable, exact focus/token helper.
 while true; do
   journalctl --user -u "$UNIT" -f -n0 --output=cat \
     | BRIAR_OWNER_TOKEN="$OWNER_TOKEN" BRIAR_WATCH_FOCUS_JIDS="$FOCUS_JIDS" \
-      /usr/bin/python3 -c "$filter_python" || true
+      /usr/bin/python3 "$FILTER_PY" || true
   echo "briar inbox-watch: journalctl exited — restarting in 1s" >&2
   sleep 1 || exit 0
 done

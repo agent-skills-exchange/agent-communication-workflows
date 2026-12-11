@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -22,10 +21,7 @@ class WhatsappWatchTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.script = self.root / 'inbox-agent-watch.sh'
         shutil.copy2(SCRIPTS / self.script.name, self.script)
-        text = self.script.read_text()
-        matched = re.search(r"filter_python=\$\(cat <<'PY'\n(.*?)\nPY\n\)", text, re.S)
-        self.assertIsNotNone(matched)
-        self.filter = matched.group(1)
+        self.filter = SCRIPTS / 'inbox_watch_filter.py'
 
     def run_watch_refusal(self, *args, disabled=False):
         env = dict(os.environ, CURSORPA_INBOX_WATCH='0' if disabled else '1',
@@ -40,10 +36,32 @@ class WhatsappWatchTests(unittest.TestCase):
                    BRIAR_WATCH_ALLOW_ALL=allow_all)
         lines = ['not a wake', PREFIX + '{malformed']
         lines.extend(PREFIX + json.dumps(wake) for wake in wakes)
-        result = subprocess.run([sys.executable, '-I', '-B', '-c', self.filter],
+        result = subprocess.run([sys.executable, '-I', '-B', str(self.filter)],
             input='\n'.join(lines) + '\n', env=env, capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 0, result.stderr)
         return [json.loads(line[len(PREFIX):]) for line in result.stdout.splitlines()]
+
+    def test_shell_invokes_the_separate_filter_not_dynamic_python_source(self):
+        text = self.script.read_text()
+        self.assertIn('FILTER_PY="$ROOT/inbox_watch_filter.py"', text)
+        self.assertIn('/usr/bin/python3 "$FILTER_PY"', text)
+        self.assertNotIn('filter_python=', text)
+
+    def test_claim_options_keep_spaces_and_shell_punctuation_as_single_arguments(self):
+        # Execute argument parsing only;stop before any token file,lease or watch.
+        prefix = self.script.read_text().split('if [[ -n "${BRIAR_LEASE_TOKEN_FILE_PATH:-}" ]]; then')[0]
+        probe = self.root / 'parse-only.sh'
+        probe.write_text(prefix + '\nprintf "%s\\0" "${CLAIM_ARGS[@]}"\n')
+        env = dict(os.environ, CURSORPA_INBOX_WATCH='1')
+        label = 'Synthetic label ; $(must-not-execute)'
+        hint = 'Synthetic hint with spaces'
+        result = subprocess.run(['bash', str(probe), '--focus', FOCUS,
+            '--label', label, '--session-hint', hint], env=env, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.decode().split('\0')[:-1],
+            ['--focus', FOCUS, '--label', label, '--session-hint', hint])
+        self.assertEqual(sorted(path.name for path in self.root.iterdir()),
+                         ['inbox-agent-watch.sh', 'parse-only.sh'])
 
     def test_bare_and_removed_all_scope_options_refuse_before_claim_or_file_creation(self):
         for args in ((), ('--all',), ('--alex-asked-all',), ('--all', '--alex-asked-all'),
@@ -74,6 +92,9 @@ class WhatsappWatchTests(unittest.TestCase):
     def test_environment_all_chat_hint_cannot_bypass_focus(self):
         wakes = [{'chatJID': '120000000000000008@g.us', 'lease_owner_token': 'owner-test'}]
         self.assertEqual(self.filter_lines(wakes, allow_all='1'), [])
+
+    def test_non_object_json_is_ignored_without_crashing_filter(self):
+        self.assertEqual(self.filter_lines([None, [], 'not-a-wake', 17, True]), [])
 
     def test_missing_focus_or_owner_token_denies_all(self):
         wakes = [{'chatJID': FOCUS, 'lease_owner_token': 'owner-test'}]

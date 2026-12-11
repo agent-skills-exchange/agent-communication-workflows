@@ -31,5 +31,12 @@ if ! "${VENV}/bin/python" -c 'import slack_bolt, slack_sdk, cryptography, qrcode
   exit 2
 fi
 
-exec "${VENV}/bin/python" "${SCRIPT_DIR}/briar-slack.py" "$@"
+# A private wrapper can bind its own bootstrap while reusing runtime checks.
+# This chooses source only; it is not an authority or integrity boundary.
+ENTRYPOINT="${BRIAR_SLACK_ENTRYPOINT:-${SCRIPT_DIR}/briar-slack.py}"
+if [[ ! -f "${ENTRYPOINT}" ]]; then
+  printf '%s\n' "briar-slack: bootstrap missing: ${ENTRYPOINT}" >&2
+  exit 2
+fi
+exec "${VENV}/bin/python" "${ENTRYPOINT}" "$@"
 

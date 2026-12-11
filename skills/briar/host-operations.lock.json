@@ -3,22 +3,46 @@
   "ref": {
     "id": "ops-security",
     "source": "https://github.com/agent-skills-exchange/agent-host-operations",
-    "revision": "dbe5357032fd043ff41c3157828789aa4803937f",
+    "revision": "e7db7696e62eff7b0de1e1cd095ea6d8cca4babd",
     "path": "skills/ops-security",
-    "package_sha256": "dab5ea55e6c36926e94e07faafa443d816de48909fbf176002fccaf37705038b"
+    "package_sha256": "ae3fe5a92ce7f95a7dde7bb983718d2ccf12ebc5ee87218c8bb1a8a4c0a04985"
   },
   "files": [
     {
       "path": "SKILL.md",
       "source_path": "skills/ops-security/SKILL.md",
-      "size": 1997,
-      "sha256": "87bd0e0e213bf63534e1723d9acde4fcd4c1a7c5138bca73712f8af589c28303"
+      "size": 3083,
+      "sha256": "e32584863cb72e6a1f9c6099dabe00c8d032be6593df3ee36058551d2dc50a6d"
+    },
+    {
+      "path": "approval-and-secrets.md",
+      "source_path": "skills/ops-security/approval-and-secrets.md",
+      "size": 7363,
+      "sha256": "77cb17e773ed92070dd51a8cc12196e1af4ce39d7faab01c494bcb39f5842d27"
     },
     {
       "path": "dependencies.json",
       "source_path": "skills/ops-security/dependencies.json",
-      "size": 759,
-      "sha256": "34bf2aabd3913001b16239405e5e06d170ed80c05356cc515870b171513cda08"
+      "size": 5602,
+      "sha256": "a4a3984a91c0e9b82cb60bda55336fb220e8439397af8b44be3d78ce20008f65"
+    },
+    {
+      "path": "dependency-notes.md",
+      "source_path": "skills/ops-security/dependency-notes.md",
+      "size": 1476,
+      "sha256": "888079b58f45f189621856ea22afe2ab13d8bfb74af62ae51d295fca7cc9bbe0"
+    },
+    {
+      "path": "infrastructure-maintenance.md",
+      "source_path": "skills/ops-security/infrastructure-maintenance.md",
+      "size": 8314,
+      "sha256": "e5a054ca23338b8690b0963c80a21c8aae09054859e10fbe80cf5758fa5c0a86"
+    },
+    {
+      "path": "project-authority.md",
+      "source_path": "skills/ops-security/project-authority.md",
+      "size": 9405,
+      "sha256": "2118ca772e28a514cda24975333f4617e9a532cf2a91e1a9243742ea34ca1988"
     },
     {
       "path": "reference.md",
@@ -27,10 +51,22 @@
       "sha256": "a0cb35a19bc3da699cfe55f4d561df8b8682342917044ad1eb1e373c9e575707"
     },
     {
+      "path": "scripts/approval_presentation.py",
+      "source_path": "skills/ops-security/scripts/approval_presentation.py",
+      "size": 7205,
+      "sha256": "e8cb491cfd1b744e797aa2f0e4dff8f9711e20c40e260aa34c5f4588888c6dba"
+    },
+    {
       "path": "scripts/briar_comms_window.py",
       "source_path": "skills/ops-security/scripts/briar_comms_window.py",
       "size": 2506,
       "sha256": "c71186a234c87c40519a61ea2939e52ceffceada07a3db77fa93a47b33c22283"
+    },
+    {
+      "path": "scripts/test_approval_presentation.py",
+      "source_path": "skills/ops-security/scripts/test_approval_presentation.py",
+      "size": 7716,
+      "sha256": "195d48080144c4de6f6dc7efe46e691faf66c414e4540306cf4cfbe54b7cefe3"
     }
   ]
 }

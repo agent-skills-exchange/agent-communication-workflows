@@ -9,12 +9,14 @@ the phone never sees an expired code, and closes once the device is paired.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import sqlite3
 import sys
 import time
 
 # Mandatory trusted private profile; no public pairing identity/host defaults.
 from briar_whatsapp_site import QR_BRIDGE_DIR as BRIDGE_DIR, QR_FILE, QR_DEVICE_DB as DEVICE_DB, QR_BOT_NUMBER as BOT_NUMBER, QR_PAUSE_FLAG as PAUSE_FLAG, QR_INTERPRETERS
+import briar_whatsapp_site as _site
 
 
 
@@ -37,6 +39,21 @@ def _refuse_if_paused() -> None:
 _refuse_if_paused()
 
 
+def _reexec_environment() -> dict[str, str]:
+    """Pass only the named display/locale and QR bridge settings to Python."""
+    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "BRIAR_QR_REEXEC": "1",
+           "PYTHONDONTWRITEBYTECODE": "1"}
+    for name in (
+        "HOME", "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY",
+        "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
+        "LANG", "LC_ALL", "LC_CTYPE", "BRIAR_BRIDGE_DIR",
+    ):
+        value = os.environ.get(name)
+        if value is not None:
+            env[name] = value
+    return env
+
+
 def _reexec_with_deps() -> None:
     """Re-exec under an interpreter that has qrcode/PIL/tkinter, if needed."""
     try:
@@ -57,8 +74,14 @@ def _reexec_with_deps() -> None:
     for candidate in QR_INTERPRETERS:
         if candidate == sys.executable or not os.path.exists(candidate):
             continue
-        env = dict(os.environ, BRIAR_QR_REEXEC="1")
-        os.execve(candidate, [candidate, os.path.abspath(__file__), *sys.argv[1:]], env)
+        env = _reexec_environment()
+        # A shared viewer cannot rediscover an external private profile merely
+        # from its own script directory. Restart the explicitly trusted private
+        # bootstrap instead;never inherit ambient Python import/startup settings.
+        entrypoint = Path(getattr(_site, "QR_REEXEC_BOOTSTRAP", os.path.abspath(__file__)))
+        if not entrypoint.is_absolute() or not entrypoint.is_file():
+            sys.exit("briar link: trusted QR restart entrypoint is unavailable.")
+        os.execve(candidate, [candidate, str(entrypoint), *sys.argv[1:]], env)
 
     sys.exit("briar link: no interpreter with qrcode/pillow/tkinter found.")
 
