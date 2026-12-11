@@ -36,6 +36,19 @@ only. This does not select production authority paths or install a profile.
 The synthetic profile verifies every file in `skills/briar/host-operations.lock.json`
 before loading the shared contract. That complete lock must agree with the
 dependency declaration and CI checkout; matching only the helper is insufficient.
+For a trusted private Telegram window bootstrap, the private profile may declare
+`EXECUTOR_SOURCE` and additional `DEPENDENCY_SOURCES`. The executor must still
+match the signed installed `RUNTIME`. Delegated windows bind the bootstrap hash
+plus the canonical implementation and private profile, alongside all normal and
+additional dependency hashes. Every prepare/recheck uses those bindings; missing
+or changed dependencies deny rather than falling back. Profiles stay private;
+source selection is not authorisation.
+The ban utility likewise exposes `TIMEOUT_HELPER` for a trusted private bootstrap
+to bind its neighbouring timeout adapter. No environment override or duplicate
+ban implementation is needed; this binding does not authorise policy changes.
+The webhook's `LEASE_SCRIPT_DIR` and `PENDING_HELPER` serve the same purpose for
+trusted private lease/queue adapters. The canonical function still queues before
+emitting a wake, suppresses duplicates, and emits no wake if queueing fails.
 Neither source tests nor CI attests a native
 installed backend, transitive deployment lock or production configuration.
 Slack's shared launcher accepts `BRIAR_SLACK_ENTRYPOINT` for a separately trusted
@@ -43,6 +56,16 @@ private bootstrap. A private wrapper should bind its own absolute bootstrap path
 explicitly rather than inherit an arbitrary override. This selects source; it is
 not approval, integrity verification or permission to operate Slack. Missing
 bootstraps and broken runtimes fail before execution.
+
+The shared Briar dispatcher also accepts an explicit host-bootstrap binding:
+`briar --host-scripts ABSOLUTE_DIR COMMAND_NAME -- COMMAND [ARGUMENTS...]`.
+Trusted private wrappers can select their own adapters while retaining one public
+dispatcher. The directory must exist and be absolute; the command name is a plain
+basename. Malformed bindings refuse before dispatch, and missing selected helpers
+do not fall back to public or installed host copies. No environment variable
+selects the helper directory. This is source selection, not authority or integrity
+verification; all invoked helpers retain their own required controls. Public
+legacy credential unlock remains refused even with a host binding.
 
 The existing Slack LXC installer preserves the private adapters and canonical
 Slack scripts under `skills/communication/briar` and

@@ -2,8 +2,22 @@
 # Briar local CLI — thin dispatcher (eng skill path still cursor-pa-whatsapp).
 # `cursorpa` is a compatibility alias for the same commands.
 set -euo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 SELF="${0##*/}"
+# Explicit host bootstrap contract: --host-scripts ABSOLUTE_DIR COMMAND_NAME --
+# selects trusted private adapters without copying this dispatcher. This is
+# source selection, not an authority/integrity boundary or permission to act.
+# No ambient environment variable changes the selected helper directory.
+if [[ "${1:-}" == "--host-scripts" ]]; then
+  if (( $# < 4 )) || [[ "${4:-}" != "--" ]] || [[ "${2:-}" != /* ]] \
+      || [[ ! -d "${2:-}" ]] || [[ ! "${3:-}" =~ ^[[:alnum:]_.-]+$ ]]; then
+    printf '%s\n' "refused: expected --host-scripts ABSOLUTE_DIR COMMAND_NAME --" >&2
+    exit 2
+  fi
+  ROOT="$(CDPATH='' cd -- "$2" && pwd)"
+  SELF="$3"
+  shift 4
+fi
 cmd="${1:-}"
 case "$cmd" in
   who|inbox)

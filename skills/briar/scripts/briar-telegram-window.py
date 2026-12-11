@@ -13,13 +13,26 @@ import sys
 from datetime import datetime, timezone
 
 # Required trusted private source; no public/default/environment authority paths.
+import briar_telegram_site as _private_site
 from briar_telegram_site import CORE, GUI, TRANSPORT, RUNTIME, STATE
 sys.path.insert(0, str(CORE.parent))
 from briar_comms_window import Denied, validate_contract as validate_common
 
+# A trusted private bootstrap may be the signed executor; bind both sources.
+EXECUTOR_SOURCE = Path(getattr(_private_site, 'EXECUTOR_SOURCE', __file__))
+DEPENDENCY_SOURCES = tuple(getattr(_private_site, 'DEPENDENCY_SOURCES', ()))
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def dependency_hashes():
+    paths = [TRANSPORT, GUI, CORE, *DEPENDENCY_SOURCES]
+    if EXECUTOR_SOURCE.resolve() != Path(__file__).resolve():
+        paths.extend((Path(__file__), Path(_private_site.__file__)))
+    try:
+        return {str(path): digest(path) for path in paths}
+    except OSError as exc:
+        raise Denied('frozen dependency unavailable; no send') from exc
 
 def utc():
     return datetime.now(timezone.utc)
@@ -55,7 +68,7 @@ def load_transport():
     return module
 
 def prepare(grant_path, message_path, document_path=None):
-    if Path(__file__).resolve() != RUNTIME.resolve():
+    if EXECUTOR_SOURCE.resolve() != RUNTIME.resolve():
         raise Denied('candidate is not the signed installed executor')
     module = load_transport()
     raw = module._read_private_text(grant_path, 'Telegram window grant')
@@ -72,7 +85,7 @@ def prepare(grant_path, message_path, document_path=None):
         raise Denied('missing signed recipient')
     destination = module.resolve_send_destination(alias, module.load_allowlist(module.IDENTITY_PATH, module.ALLOWED_GROUPS_PATH))
     expiry, nonce = validate_contract(grant, destination, message, utc(),
-        source_hash=digest(Path(__file__)), dependencies={str(TRANSPORT):digest(TRANSPORT), str(GUI):digest(GUI), str(CORE):digest(CORE)},
+        source_hash=digest(EXECUTOR_SOURCE), dependencies=dependency_hashes(),
         uid=os.getuid(), cwd=Path.cwd(), document=document)
     revoked = STATE / (nonce + '.revoked')
     if revoked.exists() or revoked.is_symlink():

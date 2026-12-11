@@ -19,6 +19,9 @@ from typing import Any, Dict
 # Required trusted private source profile; no public host-policy defaults.
 from briar_whatsapp_site import BAN_ROOT as ROOT, STRIKES, BANNED
 
+# A trusted private bootstrap may bind its own neighbouring timeout adapter.
+# This selects source only, not permission to change runtime policy.
+TIMEOUT_HELPER = Path(__file__).resolve().with_name('briar-problem-timeout.py')
 
 
 
@@ -87,7 +90,7 @@ def cmd_ban(args: argparse.Namespace) -> int:
         subprocess.check_call(
             [
                 sys.executable,
-                str(Path(__file__).resolve().parent / "briar-problem-timeout.py"),
+                str(TIMEOUT_HELPER),
                 "--jid",
                 args.jid,
                 "--trust",
